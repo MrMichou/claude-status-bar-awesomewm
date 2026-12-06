@@ -5,6 +5,9 @@ All notable changes to Claude Status Bar are documented here. This project follo
 
 ## [Unreleased]
 
+### Added
+- **More `clawd` emotes** (artwork from [xixicc186/clawd-emotes-skill](https://github.com/xixicc186/clawd-emotes-skill)). While a tool runs, the crab now *reads* for `Read`, `Grep`, `Glob` and web tools and *codes* for edits (other tools keep *typing*); a new tool emote waits 2 s before replacing the one on screen, so bursts of quick calls don't restart the loop. A finished turn parties for 30 s (Christmas from Dec 1 to 26, Halloween from Oct 24 to 31, Valentine's on Feb 14, the birthday otherwise), then the crab takes up a hobby (coffee, guitar, watering, eating or photo) until the next turn instead of looping the party forever.
+
 ### Changed
 - **The animated icon no longer re-lays out the whole bar on every frame.** Awesome's `imagebox` emits `widget::layout_changed` each time its image changes, so at 9-14 frames per second the full top bar was re-measured, every textbox included. The icon is now a small widget that only redraws its own area, and asks for a relayout only when the image size changes. It draws exactly like the `imagebox` it replaces. Measured on a 1920x1080 bar with the `clawd` style: Awesome's CPU use dropped by about a third while a session is working.
 
