@@ -95,8 +95,11 @@ local CLAWD = {
   coffee     = "clawd/coffee",
   guitar     = "clawd/guitar",
   watering   = "clawd/watering",
+  eating     = "clawd/eating",
+  photo      = "clawd/photo",
   christmas  = "clawd/christmas",
   halloween  = "clawd/halloween",
+  valentine  = "clawd/valentine",
 }
 -- While a tool runs, the crab reads (Read, searches, web) or codes (edits); every other tool
 -- keeps the typing loop. A new tool emote waits CLAWD_TOOL_DWELL seconds before replacing the
@@ -106,11 +109,11 @@ local CLAWD_TOOL = {
   Edit = "coding", MultiEdit = "coding", Write = "coding", NotebookEdit = "coding",
 }
 local CLAWD_TOOL_DWELL = 2
--- At "done" the crab parties for CLAWD_PARTY seconds (a seasonal party around Christmas and
--- Halloween: { month, first day, last day, emote }), then takes up a hobby until the next turn.
+-- At "done" the crab parties for CLAWD_PARTY seconds (a seasonal party around Christmas,
+-- Halloween and Valentine's Day: { month, first day, last day, emote }), then takes up a hobby until the next turn.
 local CLAWD_PARTY = 30
-local CLAWD_SEASONS = { { 12, 1, 26, "christmas" }, { 10, 24, 31, "halloween" } }
-local CLAWD_HOBBIES = { "coffee", "guitar", "watering" }
+local CLAWD_SEASONS = { { 12, 1, 26, "christmas" }, { 10, 24, 31, "halloween" }, { 2, 14, 14, "valentine" } }
+local CLAWD_HOBBIES = { "coffee", "guitar", "watering", "eating", "photo" }
 -- The thinking/typing emotes read small at the resting icon size, so clawd renders them a
 -- little larger while Claude works (the rest crab keeps the normal size). dpi() applied below.
 local CLAWD_WORK_SIZE = 40
