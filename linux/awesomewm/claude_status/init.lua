@@ -90,7 +90,27 @@ local CLAWD = {
   permission = "clawd/listening",
   done       = "clawd/birthday",
   sleeping   = "clawd/sleeping",
+  reading    = "clawd/reading",
+  coding     = "clawd/coding",
+  coffee     = "clawd/coffee",
+  guitar     = "clawd/guitar",
+  watering   = "clawd/watering",
+  christmas  = "clawd/christmas",
+  halloween  = "clawd/halloween",
 }
+-- While a tool runs, the crab reads (Read, searches, web) or codes (edits); every other tool
+-- keeps the typing loop. A new tool emote waits CLAWD_TOOL_DWELL seconds before replacing the
+-- one on screen, so a burst of quick tool calls doesn't restart the loop several times a second.
+local CLAWD_TOOL = {
+  Read = "reading", Grep = "reading", Glob = "reading", WebFetch = "reading", WebSearch = "reading",
+  Edit = "coding", MultiEdit = "coding", Write = "coding", NotebookEdit = "coding",
+}
+local CLAWD_TOOL_DWELL = 2
+-- At "done" the crab parties for CLAWD_PARTY seconds (a seasonal party around Christmas and
+-- Halloween: { month, first day, last day, emote }), then takes up a hobby until the next turn.
+local CLAWD_PARTY = 30
+local CLAWD_SEASONS = { { 12, 1, 26, "christmas" }, { 10, 24, 31, "halloween" } }
+local CLAWD_HOBBIES = { "coffee", "guitar", "watering" }
 -- The thinking/typing emotes read small at the resting icon size, so clawd renders them a
 -- little larger while Claude works (the rest crab keeps the normal size). dpi() applied below.
 local CLAWD_WORK_SIZE = 40
@@ -412,6 +432,8 @@ local cur = { state = "idle", label = "", startedAt = 0 }
 local frame_i = 1
 local animating = false
 local prev_state = nil
+local done_since, hobby = 0, CLAWD_HOBBIES[1] -- clawd: when "done" began, and the hobby that follows the party
+local tool_emote, tool_emote_at = "tool", 0 -- clawd: the tool emote on screen, and since when
 local turn_started = 0 -- remembered while >0 so we know the turn length at "done"
 local active_set = nil -- the clawd loop currently on screen; restart frame_i when it changes
 local fidgeting = false -- clawd only: an idle "fidget" walk is currently playing (owns the icon)
@@ -422,9 +444,22 @@ local agg_total, agg_working = 0, 0 -- multi-session badge counts, refreshed on 
 -- the clawd style swaps loops so the animation tracks what Claude is doing.
 local function current_frames()
   if not is_clawd then return frames end
-  if cur.state == "tool" then return clawd_set("tool") end
+  if cur.state == "tool" then
+    local want = CLAWD_TOOL[cur.tool or ""] or "tool"
+    if want ~= tool_emote and os.time() - tool_emote_at >= CLAWD_TOOL_DWELL then
+      tool_emote, tool_emote_at = want, os.time()
+    end
+    return clawd_set(tool_emote)
+  end
   if cur.state == "permission" then return clawd_set("permission") end
-  if cur.state == "done" then return clawd_set("done") end
+  if cur.state == "done" then
+    if os.time() - done_since >= CLAWD_PARTY then return clawd_set(hobby) end
+    local d = os.date("*t")
+    for _, s in ipairs(CLAWD_SEASONS) do
+      if d.month == s[1] and d.day >= s[2] and d.day <= s[3] then return clawd_set(s[4]) end
+    end
+    return clawd_set("done")
+  end
   if cur.state == "idle" then return clawd_set("sleeping") end -- nothing running: the crab sleeps
   return clawd_set("thinking") -- thinking (waiting doesn't animate; it rests on the crab)
 end
@@ -932,6 +967,7 @@ local poll_timer = gears.timer {
       cur = {
         state = eff,
         label = (eff == "idle") and "" or (st.label or ""),
+        tool = st.tool or "",
         startedAt = tonumber(st.startedAt) or 0,
         project = st.project or "",
         sessionId = st.sessionId or "",
@@ -972,6 +1008,10 @@ local poll_timer = gears.timer {
     if cur.startedAt > 0 then turn_started = cur.startedAt end
 
     if cur.state ~= prev_state then
+      if cur.state == "done" then
+        done_since = (cur.ts or 0) > 0 and cur.ts or os.time() -- a restart mid-"done" doesn't replay the party
+        hobby = CLAWD_HOBBIES[math.random(#CLAWD_HOBBIES)]
+      end
       notify(cur.state)
       if cur.state == "done" or cur.state == "idle" then turn_started = 0 end
       prev_state = cur.state

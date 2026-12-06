@@ -29,9 +29,12 @@ Set `cfg.style` at the top of `linux/awesomewm/claude_status/init.lua`:
 
 - **`crab`** (default) — a pixel-art Clawd crab that scuttles while Claude works.
 - **`clawd`** — pixel-crab emotes with a **different animation per state**: a *thinking*
-  loop while Claude thinks, a *typing* loop while it runs tools, a *listening* crab while
-  awaiting permission, a *birthday* celebration when a turn finishes, and a *sleeping* crab
-  (nightcap, in bed) when nothing is running — i.e. no open session. Emote artwork from
+  loop while Claude thinks, a *typing* loop while it runs tools (*reading* a book for
+  `Read`/searches/web, *coding* on a laptop for edits), a *listening* crab while
+  awaiting permission, a *birthday* celebration when a turn finishes (a *Christmas* one from
+  Dec 1 to 26, *Halloween* from Oct 24 to 31), then a hobby (*coffee*, *guitar* or
+  *watering* a plant) until the next turn, and a *sleeping* crab (nightcap, in bed) when
+  nothing is running — i.e. no open session. Emote artwork from
   [xixicc186/clawd-emotes-skill](https://github.com/xixicc186/clawd-emotes-skill).
 - **`web`** — the Claude "morph" spark.
 - **`code`** — the terminal glyph spinner `✻ ✽ ✶ ✳ ✢`.
