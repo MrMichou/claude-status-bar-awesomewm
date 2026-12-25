@@ -197,7 +197,7 @@ local function open_session_count()
       :enumerate_children("standard::name", Gio.FileQueryInfoFlags.NONE)
     if not en then return end
     while true do
-      local info = en:next_file(); if not info then break end
+      local info = en:next_file(); if not info then en:close(); break end
       if not info:get_name():match("%.") then n = n + 1 end -- markers are bare ids (skip .tmp/.json)
     end
   end)
@@ -216,7 +216,7 @@ local function session_summary()
       :enumerate_children("standard::name", Gio.FileQueryInfoFlags.NONE)
     if not en then return end
     while true do
-      local info = en:next_file(); if not info then break end
+      local info = en:next_file(); if not info then en:close(); break end
       local name = info:get_name()
       if not name:match("%.") then
         total = total + 1
@@ -1090,7 +1090,7 @@ local function list_dir(path)
     if not en then return end
     while true do
       local info = en:next_file()
-      if not info then break end
+      if not info then en:close(); break end
       out[#out + 1] = info:get_name()
     end
   end)
